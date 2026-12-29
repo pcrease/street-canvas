@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Images must be PNG, JPEG, TIFF or WebP. Other formats are refused, because reading some of them can run other programs.
+- The upscaling model's checksum is verified before it is used.
+
 ## 0.2.0
 
 The first public release.
