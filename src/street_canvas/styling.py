@@ -10,6 +10,7 @@ from PIL import Image
 
 from street_canvas import remote
 from street_canvas.errors import StreetCanvasError
+from street_canvas.images import open_image
 
 # CLIPstyler uses the prompt as a file name and only saves every 50th step.
 MAX_PROMPT_BYTES = 200
@@ -43,14 +44,14 @@ def style_image(
     )
     with _modal_session():
         result = remote.style_map.remote(_to_png(resized), prompt, settings)
-    return Image.open(io.BytesIO(result)).convert("RGB")
+    return open_image(io.BytesIO(result)).convert("RGB")
 
 
 def upscale_image(image: Image.Image) -> Image.Image:
     """Double an image's resolution, using a Modal GPU."""
     with _modal_session():
         result = remote.upscale_map.remote(_to_png(image.convert("RGB")))
-    return Image.open(io.BytesIO(result)).convert("RGB")
+    return open_image(io.BytesIO(result)).convert("RGB")
 
 
 def check_style_options(prompt: str, steps: int) -> None:

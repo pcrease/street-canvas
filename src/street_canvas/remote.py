@@ -14,6 +14,11 @@ CLIPSTYLER_COMMIT = "4843cecb13131c94df730f9d7df6c5f8110727a6"
 CLIP_REQUIREMENT = "git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6"
 CLIPSTYLER_DIR = "/opt/CLIPstyler"
 
+# torchsr downloads this file without checking it, and loading it can run code.
+RCAN_URL = "https://github.com/Coloquinte/torchSR/releases/download/v1.0.3/rcan_x2.pt"
+RCAN_SHA256 = "4c960438ef18242d16cb32f5372a9b01d8a8fdd0360a6268e6237612576c0f76"
+TORCH_HOME = "/opt/torch"
+
 TORCH_REQUIREMENTS = ("torch==2.1.2", "torchvision==0.16.2", "numpy<2", "pillow<11")
 
 app = modal.App("street-canvas")
@@ -28,8 +33,18 @@ style_image = (
     )
 )
 
-upscale_image = modal.Image.debian_slim(python_version="3.11").pip_install(
-    *TORCH_REQUIREMENTS, "torchsr==1.0.4"
+# The checked file goes where torchsr looks before downloading. The build fails if the
+# checksum is wrong.
+upscale_image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install(*TORCH_REQUIREMENTS, "torchsr==1.0.4")
+    .env({"TORCH_HOME": TORCH_HOME})
+    .run_commands(
+        f"mkdir -p {TORCH_HOME}/hub/checkpoints",
+        'python -c "from torch.hub import download_url_to_file; '
+        f"download_url_to_file('{RCAN_URL}', '{TORCH_HOME}/hub/checkpoints/rcan_x2.pt', "
+        f"hash_prefix='{RCAN_SHA256}', progress=False)\"",
+    )
 )
 
 
