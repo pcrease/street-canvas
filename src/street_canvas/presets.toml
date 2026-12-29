@@ -1,0 +1,23 @@
+# Named styles. Each key is the name accepted by `--preset`.
+# See docs/styles.md for advice on writing prompts.
+
+[flowers]
+prompt = "an impressionistic style with green and blue paint and white flowers"
+
+[graffiti]
+prompt = "an graffiti style with cartoon characters in red and green and blue paint"
+
+[hearts]
+prompt = "an impressionistic painted style with a white background and red hearts"
+
+[hearts-grey]
+prompt = "an impressionistic style with light grey and red paint and hearts"
+
+[stained-glass]
+prompt = "styled like a stained glass window"
+
+[techno]
+prompt = "an futuristic light and bright robotic style with red and blue lights and electrical circuits"
+
+[watercolor]
+prompt = "an watercolor style with a sky blue and orange colors"

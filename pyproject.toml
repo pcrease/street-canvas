@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "street-canvas"
+version = "0.2.0"
+description = "Turn the street network of any town into a stylised, print-ready map."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.9",
+    "modal[api-proxy-support]>=1.7",
+    "numpy>=2.0",
+    "osmnx>=2.1,<3",
+    "pillow>=11.0",
+    "rembg[cpu]>=2.0.70",
+    "requests>=2.32",
+    "scipy>=1.14",
+    "shapely>=2.0",
+    "typer>=0.20",
+]
+
+[project.urls]
+Repository = "https://github.com/pcrease/street-canvas"
+
+[project.scripts]
+street-canvas = "street_canvas.cli:main"
+
+[dependency-groups]
+dev = ["mypy>=1.18", "pytest>=8.4", "ruff>=0.14"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["B", "D", "E", "F", "I", "N", "PTH", "RUF", "SIM", "UP", "W"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[tool.mypy]
+packages = ["street_canvas"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["geopandas.*", "networkx.*", "osmnx.*", "rembg.*", "requests.*", "scipy.*", "shapely.*", "torch.*", "torchsr.*", "torchvision.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"

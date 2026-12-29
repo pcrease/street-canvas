@@ -1,0 +1,24 @@
+# Generated maps and the OpenStreetMap response cache
+/outputs/
+/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.venv/
+venv/
+
+# Tooling
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Local configuration and editors
+.env
+.idea/
+.vscode/
+.DS_Store
