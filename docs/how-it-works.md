@@ -5,8 +5,8 @@
 ```mermaid
 flowchart LR
     osm[(OpenStreetMap)] --> render
-    render -->|map.png| style
-    style -->|styled.png| upscale["upscale (optional)"]
+    render -->|map.png| styling[style]
+    styling -->|styled.png| upscale["upscale (optional)"]
     upscale -->|upscaled.png| finish
     render -->|boundary.png| finish
     finish --> final[final.png]
