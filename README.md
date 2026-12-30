@@ -12,7 +12,7 @@ Turn the street network of any town into a stylised, print-ready map.
 
 You need [uv](https://docs.astral.sh/uv/) and a [Modal](https://modal.com) account. The styling step runs on a Modal GPU, which Modal bills to your account.
 
-Styling one map with the default settings costs about 5 US cents. Modal's free Starter plan includes [$30 of credit a month](https://modal.com/pricing) (as of December 2026), which is enough for hundreds of maps. Upscaling, larger sizes and more steps cost extra.
+Styling one map with the default settings costs about 5 US cents. Modal's free Starter plan includes [$30 of credit a month](https://modal.com/pricing) (as of December 2026), which is enough for hundreds of maps. Modal asks for a payment method before you can use a GPU. Upscaling, larger sizes and more steps cost extra.
 
 ```console
 git clone https://github.com/pcrease/street-canvas.git
