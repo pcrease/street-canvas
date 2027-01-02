@@ -23,7 +23,7 @@ $ street-canvas [OPTIONS] COMMAND [ARGS]...
 * `render`: Draw a place&#x27;s streets in black and white.
 * `style`: Repaint an image to match a preset or prompt.
 * `upscale`: Double an image&#x27;s resolution.
-* `finish`: Clear the background, fit the map to a...
+* `finish`: Clear the background, lay out the page and...
 * `presets`: List the named styles.
 
 ## `street-canvas run`
@@ -56,6 +56,8 @@ $ street-canvas run [OPTIONS] {place}
 * `--content-weight <float range>`: How strongly to keep the original map. Lower favours the prompt.  [default: 50; x&gt;=0]
 * `--upscale`: Double the styled image&#x27;s resolution.
 * `--background <rembg|boundary|keep>`: How to clear the surroundings: cut out with rembg, fade at the place&#x27;s boundary, or keep them.  [default: rembg]
+* `--title <str>`: Title to write below the map. Left out by default.
+* `--subtitle <str>`: Smaller text under the title. Defaults to the place&#x27;s coordinates. Use &quot;&quot; for none.
 * `--page-size <A0|A1|A2|A3|A4>`: Fit the result to a paper size.
 * `--dpi <int range>`: Print resolution in dots per inch.  [default: 300; 10&lt;=x&lt;=1200]
 * `--help`: Show this message and exit.
@@ -129,7 +131,7 @@ $ street-canvas upscale [OPTIONS] {image}
 
 ## `street-canvas finish`
 
-Clear the background, fit the map to a page and credit OpenStreetMap.
+Clear the background, lay out the page and credit OpenStreetMap.
 
 **Usage**:
 
@@ -147,6 +149,8 @@ $ street-canvas finish [OPTIONS] {image}
 * `--background <rembg|boundary|keep>`: How to clear the surroundings: cut out with rembg, fade at the place&#x27;s boundary, or keep them.  [default: rembg]
 * `--mask <file>`: Boundary mask from `render`. Needed for --background boundary.
 * `--fade <float range>`: Width of the boundary fade, as a share of the image.  [default: 0.05; 0&lt;=x&lt;=1]
+* `--title <str>`: Title to write below the map. Left out by default.
+* `--subtitle <str>`: Smaller text under the title.
 * `--page-size <A0|A1|A2|A3|A4>`: Fit the result to a paper size.
 * `--dpi <int range>`: Print resolution in dots per inch.  [default: 300; 10&lt;=x&lt;=1200]
 * `--help`: Show this message and exit.

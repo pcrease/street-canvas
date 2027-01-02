@@ -29,6 +29,8 @@ uv run street-canvas run "Konstanz, Germany" --preset flowers --page-size A2
 
 The results are saved in `outputs/konstanz-germany-flowers/`. The poster is `final.png`.
 
+Add `--title "Konstanz"` to write the town's name and coordinates below the map.
+
 To try the project without a Modal account, draw the plain map:
 
 ```console
@@ -43,7 +45,7 @@ uv run street-canvas render "Konstanz, Germany"
 | `street-canvas render` | Draws a place's streets in black and white | Your computer |
 | `street-canvas style` | Repaints an image to match a preset or prompt | Modal |
 | `street-canvas upscale` | Doubles an image's resolution | Modal |
-| `street-canvas finish` | Clears the background, fits the map to a page and credits OpenStreetMap | Your computer |
+| `street-canvas finish` | Clears the background, adds a title, fits the map to a page and credits OpenStreetMap | Your computer |
 | `street-canvas presets` | Lists the named styles | Your computer |
 
 Add `--help` to any command to see its options, or read the [command reference](docs/cli.md).

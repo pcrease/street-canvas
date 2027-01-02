@@ -19,11 +19,20 @@ JUNCTION_TOLERANCE = 10
 
 @dataclass(frozen=True)
 class Place:
-    """A town's full name, with its streets and boundary in ``MAP_CRS``."""
+    """A town's full name and position, with its streets and boundary in ``MAP_CRS``."""
 
     name: str
     streets: nx.MultiDiGraph
     boundary: BaseGeometry
+    latitude: float
+    longitude: float
+
+    @property
+    def coordinates(self) -> str:
+        """The position in degrees, for example '47.6592° N, 9.1751° E'."""
+        north_south = "N" if self.latitude >= 0 else "S"
+        east_west = "E" if self.longitude >= 0 else "W"
+        return f"{abs(self.latitude):.4f}° {north_south}, {abs(self.longitude):.4f}° {east_west}"
 
 
 def fetch_place(
@@ -52,6 +61,8 @@ def fetch_place(
         name=area["display_name"].iloc[0],
         streets=simplify_streets(streets),
         boundary=area.to_crs(MAP_CRS).geometry.iloc[0],
+        latitude=area["lat"].iloc[0],
+        longitude=area["lon"].iloc[0],
     )
 
 

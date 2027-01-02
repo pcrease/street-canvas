@@ -1,9 +1,10 @@
+from dataclasses import replace
+
 import networkx as nx
 import numpy as np
 import pytest
 
 from street_canvas.errors import StreetCanvasError
-from street_canvas.network import Place
 from street_canvas.render import line_width, render_map
 
 
@@ -40,6 +41,6 @@ def test_boundary_mask_lines_up_with_the_map(place):
 
 
 def test_render_rejects_a_place_without_streets(place):
-    empty = Place(name="Empty", streets=nx.MultiDiGraph(crs="EPSG:3857"), boundary=place.boundary)
+    empty = replace(place, streets=nx.MultiDiGraph(crs="EPSG:3857"))
     with pytest.raises(StreetCanvasError, match="no streets"):
         render_map(empty)

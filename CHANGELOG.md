@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `--title` and `--subtitle` on `run` and `finish` write a caption below the map. `run` uses the place's coordinates as the subtitle unless you give one.
+- `run` and `render` print the coordinates of the place they found.
 - Images must be PNG, JPEG, TIFF or WebP. Other formats are refused, because reading some of them can run other programs.
 - The upscaling model's checksum is verified before it is used.
 

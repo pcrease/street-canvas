@@ -6,16 +6,26 @@ import sys
 import unicodedata
 from importlib.metadata import version
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 from PIL import Image
 
 from street_canvas.errors import StreetCanvasError
-from street_canvas.finish import add_credit, fade_to_boundary, fit_to_page, remove_background
+from street_canvas.finish import (
+    add_caption,
+    add_credit,
+    check_caption,
+    fade_to_boundary,
+    fit_to_page,
+    remove_background,
+)
 from street_canvas.images import open_image, save_image
 from street_canvas.options import Background, NetworkType, PageSize
 from street_canvas.presets import load_presets, resolve_prompt
+
+if TYPE_CHECKING:
+    from street_canvas.network import Place
 
 # OSMnx and Modal are imported inside the commands that need them, which keeps
 # `--help` and `presets` fast.
@@ -68,6 +78,9 @@ BackgroundOpt = Annotated[
     ),
 ]
 PageOpt = Annotated[PageSize | None, typer.Option(help="Fit the result to a paper size.")]
+TitleOpt = Annotated[
+    str | None, typer.Option(help="Title to write below the map. Left out by default.")
+]
 
 
 def _show_version(show: bool) -> None:
@@ -127,6 +140,14 @@ def run(
         bool, typer.Option("--upscale", help="Double the styled image's resolution.")
     ] = False,
     background: BackgroundOpt = Background.REMBG,
+    title: TitleOpt = None,
+    subtitle: Annotated[
+        str | None,
+        typer.Option(
+            help="Smaller text under the title. Defaults to the place's coordinates. "
+            'Use "" for none.'
+        ),
+    ] = None,
     page_size: PageOpt = None,
     dpi: DpiOpt = 300,
 ) -> None:
@@ -139,10 +160,11 @@ def run(
 
     style = resolve_prompt(preset, prompt)
     check_style_options(style, steps)
+    check_caption(title, subtitle)
     folder = output_dir or Path("outputs") / f"{slugify(place)}-{slugify(preset or style)}"
     map_path, mask_path = folder / "map.png", folder / "boundary.png"
 
-    _render(place, map_path, mask_path, match, network_type, line_scale, dpi)
+    area = _render(place, map_path, mask_path, match, network_type, line_scale, dpi)
 
     typer.echo("Styling on Modal...")
     styled = style_image(
@@ -159,9 +181,9 @@ def run(
         styled = remove_background(styled)
     elif background is Background.BOUNDARY:
         styled = fade_to_boundary(styled, open_image(mask_path))
-    if page_size is not None:
-        styled = fit_to_page(styled, page_size, dpi)
-    _save(add_credit(styled, dpi), folder / "final.png", dpi)
+    if subtitle is None:
+        subtitle = area.coordinates
+    _save(_lay_out(styled, title, subtitle, page_size, dpi), folder / "final.png", dpi)
 
 
 @app.command()
@@ -229,20 +251,21 @@ def finish(
         float,
         typer.Option(help="Width of the boundary fade, as a share of the image.", min=0, max=1),
     ] = 0.05,
+    title: TitleOpt = None,
+    subtitle: Annotated[str | None, typer.Option(help="Smaller text under the title.")] = None,
     page_size: PageOpt = None,
     dpi: DpiOpt = 300,
 ) -> None:
-    """Clear the background, fit the map to a page and credit OpenStreetMap."""
+    """Clear the background, lay out the page and credit OpenStreetMap."""
     if background is Background.BOUNDARY and mask is None:
         raise StreetCanvasError("--background boundary needs the mask that `render --mask` writes.")
+    check_caption(title, subtitle)
     result = open_image(image)
     if background is Background.REMBG:
         result = remove_background(result)
     elif background is Background.BOUNDARY and mask is not None:
         result = fade_to_boundary(result, open_image(mask), fade)
-    if page_size is not None:
-        result = fit_to_page(result, page_size, dpi)
-    _save(add_credit(result, dpi), output, dpi)
+    _save(_lay_out(result, title, subtitle, page_size, dpi), output, dpi)
 
 
 @app.command()
@@ -268,18 +291,33 @@ def _render(
     network_type: NetworkType,
     line_scale: float,
     dpi: int,
-) -> None:
+) -> "Place":
     from street_canvas.network import fetch_place
     from street_canvas.render import render_map
 
     typer.echo(f"Downloading streets for {place}...")
     area = fetch_place(place, network_type, match)
-    typer.echo(f"Found {area.name}")
+    typer.echo(f"Found {area.name} ({area.coordinates})")
     typer.echo("Drawing map...")
     rendered = render_map(area, dpi=dpi, line_scale=line_scale)
     _save(rendered.image, output, dpi)
     if mask is not None:
         _save(rendered.boundary_mask, mask)
+    return area
+
+
+def _lay_out(
+    image: Image.Image,
+    title: str | None,
+    subtitle: str | None,
+    page_size: PageSize | None,
+    dpi: int,
+) -> Image.Image:
+    if page_size is not None:
+        image = fit_to_page(image, page_size, dpi, captioned=title is not None)
+    if title is not None:
+        image = add_caption(image, title, subtitle, dpi)
+    return add_credit(image, dpi)
 
 
 def _save(image: Image.Image, path: Path, dpi: int | None = None) -> None:

@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import geopandas as gpd
 import osmnx as ox
 import pytest
@@ -18,7 +20,7 @@ def test_simplify_projects_and_keeps_streets(raw_streets):
 
 def test_fetch_place_draws_the_chosen_match(monkeypatch, raw_streets):
     area = gpd.GeoDataFrame(
-        {"display_name": ["Testville, Testland"]},
+        {"display_name": ["Testville, Testland"], "lat": [47.985], "lon": [8.81]},
         geometry=[box(8.8, 47.98, 8.82, 47.99)],
         crs="EPSG:4326",
     )
@@ -38,10 +40,23 @@ def test_fetch_place_draws_the_chosen_match(monkeypatch, raw_streets):
     place = fetch_place("Testville", NetworkType.DRIVE, match=2)
 
     assert place.name == "Testville, Testland"
+    assert (place.latitude, place.longitude) == (47.985, 8.81)
     assert (requested["query"], requested["match"]) == ("Testville", 2)
     assert requested["polygon"] == area.geometry.iloc[0]
     assert requested["network_type"] == "drive"
     assert place.boundary.bounds[0] > 900_000  # Web Mercator metres, not degrees
+
+
+@pytest.mark.parametrize(
+    ("latitude", "longitude", "expected"),
+    [
+        (47.65918, 9.17507, "47.6592° N, 9.1751° E"),
+        (-34.6037, -58.3816, "34.6037° S, 58.3816° W"),
+    ],
+)
+def test_coordinates_name_the_hemispheres(place, latitude, longitude, expected):
+    moved = replace(place, latitude=latitude, longitude=longitude)
+    assert moved.coordinates == expected
 
 
 @pytest.mark.parametrize(
