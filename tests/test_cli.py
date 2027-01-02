@@ -75,6 +75,43 @@ def test_run_keeps_each_stage(workdir):
         assert corner.convert("L").getextrema()[0] < 255
 
 
+@pytest.mark.parametrize(
+    ("options", "expected"),
+    [
+        ([], None),
+        (["--title", "Test"], ("Test", "47.9800° N, 8.8000° E")),
+        (["--title", "Test", "--subtitle", "Hi"], ("Test", "Hi")),
+        (["--title", "Test", "--subtitle", ""], ("Test", "")),
+    ],
+)
+def test_run_captions_the_map_with_its_coordinates(workdir, monkeypatch, options, expected):
+    captions = []
+
+    def record(image, title, subtitle, dpi):
+        captions.append((title, subtitle))
+        return image
+
+    monkeypatch.setattr(cli, "add_caption", record)
+    result = invoke(
+        "run", "Testville", "-p", "hearts", "--background", "keep", "--dpi", "20", *options
+    )  # fmt: skip
+    assert result.exit_code == 0
+    assert captions == ([expected] if expected else [])
+
+
+def test_finish_writes_a_caption_on_the_page(workdir):
+    Image.new("RGB", (200, 300), "white").save("in.png")
+    result = invoke(
+        "finish", "in.png", "-o", "out.png", "--background", "keep",
+        "--title", "Testville", "--page-size", "A4", "--dpi", "50",
+    )  # fmt: skip
+    assert result.exit_code == 0
+    with Image.open("out.png") as image:
+        assert image.size == (413, 585)
+        centre = image.crop((150, 480, 260, 540))
+        assert centre.convert("L").getextrema()[0] < 128
+
+
 def test_finish_adds_the_credit(workdir):
     Image.new("RGB", (800, 800), "white").save("in.png")
     result = invoke("finish", "in.png", "-o", "out.png", "--background", "keep")
@@ -90,6 +127,8 @@ def test_finish_adds_the_credit(workdir):
         (["run", "Testville", "-p", "hearts", "--prompt", "x"], "Give either --preset or --prompt"),
         (["run", "Testville", "-p", "nope"], "Unknown preset 'nope'"),
         (["run", "Testville", "--prompt", "x", "--steps", "70"], "multiple of 50"),
+        (["run", "Testville", "-p", "hearts", "--title", "東京"], "caption font has no"),
+        (["finish", "in.png", "--subtitle", "x"], "needs a --title"),
         (["finish", "in.png", "--background", "boundary"], "needs the mask"),
     ],
 )

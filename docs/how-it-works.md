@@ -51,6 +51,24 @@ The code is in [`finish.py`](../src/street_canvas/finish.py). There are three wa
 
 `--page-size` then places the image on a white page from A4 to A0, without stretching it. The page is portrait or landscape to suit the map.
 
+### Title
+
+`--title` writes a title below the map, with a smaller subtitle under it. `run` uses the place's coordinates as the subtitle. Set your own with `--subtitle`, or use `--subtitle ""` for none:
+
+```console
+street-canvas run "Konstanz, Germany" --preset flowers --page-size A2 --title "Konstanz"
+```
+
+`finish` only has the image, so it does not know the coordinates. `run` and `render` print them after the place's name, ready to copy. This adds a title to a map you have already styled, without using the GPU again:
+
+```console
+street-canvas finish outputs/konstanz-germany-flowers/styled.png --page-size A2 --title "Konstanz" --subtitle "47.6592° N, 9.1751° E"
+```
+
+On a page, the map is fitted into the space above the title. Without `--page-size`, the image is made taller instead. A long title is shrunk to fit on one line.
+
+The font is DejaVu Sans, which covers Latin, Greek, Cyrillic and several other alphabets, but not Chinese, Japanese or Korean. The command stops before styling if it cannot write the title.
+
 ### OpenStreetMap credit
 
 The last step writes this in the bottom right corner:
@@ -79,7 +97,7 @@ Fitting an image to a page enlarges it if needed, which does not add detail. An 
 | `render.py` | Drawing the map and boundary mask |
 | `styling.py` | Preparing images for Modal and calling it |
 | `remote.py` | The GPU functions and their container images |
-| `finish.py` | Background removal, page layout and the OpenStreetMap credit |
+| `finish.py` | Background removal, page layout, the title and the OpenStreetMap credit |
 | `presets.toml`, `presets.py` | Named styles |
 | `options.py` | Choices shared by the command line and the library |
 | `images.py` | Reading and writing images |

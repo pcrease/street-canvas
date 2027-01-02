@@ -41,4 +41,6 @@ def place(raw_streets: nx.MultiDiGraph) -> Place:
         name="Testville, Testland",
         streets=streets,
         boundary=box(left, bottom, (left + right) / 2, top),
+        latitude=47.98,
+        longitude=8.8,
     )
